@@ -6,11 +6,11 @@ import logging
 from psycopg2 import sql
 from pyspark.sql import SparkSession
 
-# Add the parent directory (etl/) to Python path to import utility
+
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from utility.utility import setup_logger, format_duration
 
-# Initialize logger
+
 logger = setup_logger("load_logger", "load.log")
 
 
@@ -144,13 +144,13 @@ def load_to_postgres(spark, input_dir, username, password, host, port, database)
 
         except Exception as e:
             logger.error(f"Error loading {table_name} from {full_path}: {e}")
-            raise  # Fail fast on error
+            raise  
 
 
 def main():
     parser = argparse.ArgumentParser(description="Load transformed Parquet data into PostgreSQL.")
 
-    # Required arguments
+   
     parser.add_argument("--input-dir", required=True, help="Root directory containing Parquet files")
     parser.add_argument("--username", required=True, help="PostgreSQL username")
     parser.add_argument("--password", required=True, help="PostgreSQL password")
@@ -160,21 +160,21 @@ def main():
 
     args = parser.parse_args()
 
-    # Validate input directory
+    
     input_dir = args.input_dir
     if not os.path.exists(input_dir):
         logger.error(f"Input directory does not exist: {input_dir}")
         sys.exit(1)
 
-    # Log start
+    
     logger.info("Starting load process...")
     start_time = time.time()
 
     try:
-        # Create Spark session
+        
         spark = create_spark_session()
 
-        # Create tables
+        
         create_postgres_tables(
             username=args.username,
             password=args.password,
@@ -183,7 +183,7 @@ def main():
             database=args.database
         )
 
-        # Load data
+        
         load_to_postgres(
             spark=spark,
             input_dir=input_dir,
@@ -194,7 +194,7 @@ def main():
             database=args.database
         )
 
-        # Final success log
+       
         duration = format_duration(time.time() - start_time)
         logger.info(f"Load stage completed successfully in {duration}")
 
@@ -202,7 +202,7 @@ def main():
         logger.error(f"Load stage failed: {e}")
         sys.exit(1)
     finally:
-        # Stop Spark session
+       
         try:
             spark.stop()
             logger.debug("Spark session stopped.")
